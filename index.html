@@ -1,37 +1,909 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101d2e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>ROTA | Driver Analytics 1.1</title><style>
-:root{color-scheme:light;--ink:#14243a;--muted:#53677d;--paper:#f2f5f8;--card:#fff;--line:#dce5ed;--teal:#087f76;--dark:#101d2e;--red:#b93838}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}header{background:var(--dark);color:white;padding:calc(20px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-left)) 20px}header>div,main,nav>div{max-width:1120px;margin:auto}header h1{margin:0;font-size:27px;letter-spacing:.12em}header p{margin:0;color:#b4c7da;font-size:13px}nav{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}nav>div{display:flex;overflow:auto;gap:4px;padding:5px 12px}button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--teal);color:white;font-weight:650;min-height:44px}button.secondary{background:#e8eef4;color:var(--ink)}button.danger{background:#fbe8e8;color:var(--red)}nav button{background:transparent;color:var(--muted);white-space:nowrap;font-size:14px}nav button[aria-current=true]{background:#e0f4ef;color:#00695e}main{padding:18px 14px calc(36px + env(safe-area-inset-bottom))}section[hidden]{display:none!important}h2{margin:0 0 12px;font-size:22px}h3{margin:0 0 12px;font-size:16px}p{margin:8px 0}.sub{color:var(--muted);font-size:13px}.toolbar,.actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar label{flex:1;min-width:140px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #14243a06}.metric{margin:0;min-height:100px}.metric small{display:block;color:var(--muted);font-size:12px;font-weight:600}.metric strong{font-size:clamp(20px,3vw,29px);letter-spacing:-.04em;display:block;margin-top:5px;font-variant-numeric:tabular-nums}.positive{color:var(--teal)}.negative{color:var(--red)}label{font-size:13px;color:var(--muted);font-weight:600;display:block}input,select,textarea{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);padding:11px 10px;border:1px solid #cbd7e2;border-radius:9px;background:white;min-height:44px;margin-top:4px}input:focus,select:focus,textarea:focus{outline:2px solid #66b9ae;outline-offset:1px}textarea{resize:vertical}fieldset{border:0;padding:0;margin:0 0 16px}legend{font-weight:700;margin-bottom:9px}progress{width:100%;height:12px;accent-color:var(--teal)}.goalhead{display:flex;justify-content:space-between;gap:8px;align-items:center}.goalhead strong{font-size:22px}.goal p{font-size:13px;color:var(--muted)}.bar{display:flex;justify-content:space-between;gap:8px;margin:7px 0;font-size:14px}.track{height:7px;background:#e7eef4;border-radius:10px;overflow:hidden}.fill{background:var(--teal);height:100%;border-radius:10px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}td,th{text-align:right;padding:10px 9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}td:first-child,th:first-child{text-align:left}td button{font-size:13px;min-height:38px;padding:6px 10px}.notice{background:#fff8e3;border:1px solid #eadca9;padding:12px;border-radius:10px;color:#6d5319;font-size:13px;margin-bottom:12px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#101d2e;color:white;padding:12px 18px;border-radius:10px;z-index:9;max-width:90%;box-shadow:0 3px 20px #0003}.hero{background:var(--dark);color:white;border:0}.hero .sub,.hero small{color:#c1d0e0}.hero strong{font-size:36px}.hero .positive{color:#79e3c6}.hero .negative{color:#ffb1ac}.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spacer{height:12px}@media(max-width:620px){.two{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:13px}.metric strong{font-size:22px}}@media print{nav,.toolbar,.actions,button,#storageNotice{display:none!important}body{background:white}.card{break-inside:avoid}}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1d2f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>ROTA | Driver Analytics 1.2.1</title>
+  <style>
+    :root{
+      color-scheme: light;
+      --bg:#f4f7fb;
+      --surface:#ffffff;
+      --surface-2:#eef4fa;
+      --line:#d9e4ef;
+      --text:#162538;
+      --muted:#5e7187;
+      --brand:#0b7a72;
+      --brand-soft:#ddf4f1;
+      --navy:#0f1d2f;
+      --blue:#276ef1;
+      --amber:#b9650b;
+      --red:#c64040;
+      --green:#08783f;
+      --shadow:0 6px 20px rgba(15,29,47,.06);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif}
+    body{padding-bottom:env(safe-area-inset-bottom)}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer;border:none;border-radius:14px;padding:12px 16px;min-height:46px;background:var(--brand);color:#fff;font-weight:700}
+    button.secondary{background:var(--surface-2);color:var(--text)}
+    button.danger{background:#fde7e7;color:var(--red)}
+    button.ghost{background:transparent;color:var(--brand);padding:8px 0;min-height:auto}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(39,110,241,.25);outline-offset:2px}
+    header{background:linear-gradient(180deg,#0f1d2f 0%, #132742 100%);color:#fff;padding:calc(20px + env(safe-area-inset-top)) 16px 18px}
+    header .wrap, nav .wrap, main{max-width:1180px;margin:0 auto}
+    .brand{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+    .brand h1{margin:0;font-size:28px;letter-spacing:.12em}
+    .brand p{margin:4px 0 0;color:#c0d1e5;font-size:13px}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12px;color:#d9e6f3}
+    nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    nav .wrap{display:flex;gap:8px;overflow:auto;padding:8px 12px}
+    nav button{background:transparent;color:var(--muted);padding:10px 14px;border-radius:12px;white-space:nowrap;min-height:42px}
+    nav button[aria-current="true"]{background:var(--brand-soft);color:var(--brand)}
+    main{padding:18px 14px 40px}
+    section[hidden]{display:none !important}
+    .toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end;margin-bottom:16px}
+    .toolbar .toolbar-actions{display:flex;gap:10px;justify-content:flex-end;align-self:end}
+    label{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+    input,select,textarea{display:block;width:100%;margin-top:6px;padding:12px 12px;border-radius:14px;border:1px solid #c9d8e6;background:#fff;color:var(--text);min-height:46px}
+    textarea{resize:vertical;min-height:94px}
+    h2{margin:0 0 12px;font-size:24px}
+    h3{margin:0 0 10px;font-size:18px}
+    p{margin:6px 0}
+    .sub{color:var(--muted);font-size:13px}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+    .hero{background:linear-gradient(135deg,#0f1d2f 0%, #17355c 100%);color:#fff;border:none;padding:22px}
+    .hero-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:stretch}
+    .hero-value{font-size:clamp(34px,6vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.04em;margin:8px 0}
+    .hero .sub, .hero small{color:#cddbed}
+    .hero-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .mini-stat{padding:14px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08)}
+    .mini-stat small{display:block;font-size:12px;margin-bottom:6px}
+    .mini-stat strong{font-size:22px;display:block}
+    .section-head{display:flex;justify-content:space-between;gap:12px;align-items:end;margin:22px 0 10px}
+    .section-head .sub{margin:0}
+    .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .metric{min-height:112px}
+    .metric .eyebrow{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px}
+    .metric strong{display:block;font-size:28px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+    .metric .foot{margin-top:8px;font-size:12px;color:var(--muted)}
+    .positive{color:var(--green)}
+    .negative{color:var(--red)}
+    .neutral{color:var(--text)} .expense{color:var(--amber)} .rent{color:var(--red)} .hero .positive{color:#83efb5}.hero .negative,.hero .rent{color:#ffabab}.hero .expense{color:#ffc477}.fill.green{background:var(--green)}.fill.orange{background:var(--amber)}[hidden]{display:none!important}.goal-card{min-width:0}.split{flex-wrap:wrap}.hero .legend span{color:#dce8f5}
+    .chart-box{min-height:300px}
+    .chart-box svg{width:100%;height:230px;display:block}
+    .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+    .legend span{display:inline-flex;align-items:center;gap:6px}
+    .dot{width:10px;height:10px;border-radius:999px;display:inline-block}
+    .goal-card .header{display:flex;justify-content:space-between;gap:10px;align-items:start;margin-bottom:10px}
+    .goal-card .pct{font-size:28px;font-weight:800}
+    .track{height:12px;background:#e7eef6;border-radius:999px;overflow:hidden;margin:10px 0}
+    .fill{height:100%;background:var(--brand);border-radius:999px}
+    .fill.amber{background:var(--amber)}
+    .fill.blue{background:var(--blue)}
+    .fill.red{background:var(--red)}
+    .split{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+    .expense-bars{display:grid;gap:12px}
+    .expense-item .row{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:14px}
+    .expense-item .row b{font-variant-numeric:tabular-nums}
+    .hint-list{display:grid;gap:10px}
+    .hint{padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+    .hint strong{display:block;font-size:14px;margin-bottom:4px}
+    .hint p{margin:0;font-size:13px;color:var(--muted)}
+    .notice{background:#fff7dd;border:1px solid #eadca2;color:#70531e;padding:13px 14px;border-radius:14px;margin-bottom:14px;font-size:13px}
+    .form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .form-grid.two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .block{margin-bottom:18px}
+    .preview{padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+    .sticky-actions{position:sticky;bottom:0;padding:12px 0 0;background:linear-gradient(180deg,rgba(244,247,251,0),rgba(244,247,251,1) 32%)}
+    .sticky-actions .row{display:flex;gap:10px}
+    .tablewrap{overflow:auto;border-radius:14px;border:1px solid var(--line)}
+    table{width:100%;border-collapse:collapse;background:#fff;white-space:nowrap}
+    th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:14px}
+    th:first-child,td:first-child{text-align:left}
+    th{font-size:12px;color:var(--muted);background:#f8fbfe;position:sticky;top:0}
+    td button{min-height:40px;padding:8px 10px;font-size:13px}
+    .history-tools{display:flex;gap:10px;justify-content:space-between;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+    details{border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+    summary{cursor:pointer;font-weight:700;color:var(--text)}
+    .empty{padding:24px 12px;color:var(--muted);text-align:center}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));background:#0f1d2f;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:30;max-width:90%}
+    .sr{position:absolute;left:-9999px}
+    @media (max-width:980px){
+      .toolbar{grid-template-columns:1fr 1fr}
+      .toolbar .toolbar-actions{grid-column:1/-1;justify-content:stretch}
+      .toolbar .toolbar-actions button{flex:1}
+      .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .grid-3{grid-template-columns:1fr 1fr}
+      .hero-grid,.grid-2,.form-grid,.form-grid.two-col{grid-template-columns:1fr}
+      .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media (max-width:640px){
+      header{padding-left:14px;padding-right:14px}
+      .brand{flex-direction:column;align-items:flex-start}
+      .brand h1{font-size:24px}
+      nav .wrap{padding:6px 8px;gap:4px}
+      nav button{padding:9px 10px;font-size:13px}
+      main{padding:14px 12px 36px}
+      .toolbar{grid-template-columns:1fr}
+      .toolbar .toolbar-actions{grid-column:auto;display:grid;grid-template-columns:1fr}
+      .grid-4,.grid-3,.hero-stats{grid-template-columns:1fr 1fr}
+      .grid-2{grid-template-columns:1fr}
+      .card{padding:15px}
+      .hero{padding:18px}
+      .hero-value{font-size:34px}
+      .metric strong{font-size:24px}
+      .sticky-actions .row{display:grid}
+      .tablewrap table{min-width:760px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap brand">
+      <div>
+        <h1>ROTA<span style="color:#79e3c6">.</span></h1>
+        <p>DRIVER ANALYTICS · Sua operação em visão clara</p>
+      </div>
+      <div class="pill">v1.2.1 · UX revisto + gráficos</div>
+    </div>
+  </header>
 
-/* 1.1: hierarchy, touch, and compact responsive layout */
-header{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:14px}header h1{font-size:24px}header p{font-size:12px}nav>div{justify-content:space-between}nav button{flex:1;text-align:center}button:focus-visible{outline:3px solid #0a9690;outline-offset:3px}main{max-width:1120px;padding:16px 18px 40px}.toolbar{align-items:end}.toolbar label{flex:0 1 210px}.toolbar #newEntry{margin-left:auto}.hero{padding:22px}.hero strong{font-size:clamp(28px,5vw,42px);line-height:1.2}.hero small{font-size:13px}.metric{min-height:90px}.metric strong{font-size:clamp(19px,2.5vw,26px)}.card h3{line-height:1.25}.metric.primary{border-left:4px solid var(--teal)}.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 0 9px}.section-title h3{margin:0}.summary-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.summary-row .card{margin:0}.summary-row strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}.summary-row p{font-size:13px;margin:4px 0;color:var(--muted)}.goal .sub{margin-top:8px}.goal progress{display:block;margin:9px 0}.goalhead h3{margin:0}.quota-card{border-left:4px solid #cc8b21}.empty{padding:12px 0;color:var(--muted)}.entry-actions{position:sticky;bottom:0;background:white;padding:10px 0;margin-bottom:0;border-top:1px solid var(--line);z-index:2}.entry-actions button:first-child{flex:1}.entry-actions button{min-height:48px}details{border-top:1px solid var(--line);padding:14px 0}summary{font-weight:700;cursor:pointer;min-height:44px;padding:8px 0}details .grid{margin-top:8px}input,select,textarea{max-width:100%;min-width:0}label{min-width:0}input[type=date],input[type=month]{appearance:none;-webkit-appearance:none;text-align:left}.entryPreview{font-variant-numeric:tabular-nums}.tab-title{font-size:21px}.toast{bottom:calc(16px + env(safe-area-inset-bottom));width:max-content}.tablewrap{overscroll-behavior-x:contain}.tablewrap td button{min-height:44px}.summary-row .negative{color:var(--red)}@media(max-width:620px){main{padding:12px 12px calc(24px + env(safe-area-inset-bottom))}nav>div{padding:4px;gap:2px}nav button{font-size:12px;padding:8px 4px;min-width:0}.toolbar{gap:8px}.toolbar label{flex:1;min-width:0}.toolbar #newEntry{width:100%;margin:0}.hero{padding:16px}.hero .two{grid-template-columns:1fr 1fr;gap:8px}.hero strong{font-size:clamp(20px,6vw,32px)}.hero .sub{font-size:11px}.summary-row strong{font-size:20px}.metric strong{font-size:clamp(17px,5vw,23px)}.card{padding:12px}.entry-actions{bottom:env(safe-area-inset-bottom)}}
-</style></head><body><header><div><h1>ROTA<span style="color:#79e3c6">.</span></h1><p>DRIVER ANALYTICS · Controle da operação</p></div></header><nav><div><button data-tab="dashboard" aria-current="true">Visão geral</button><button data-tab="entry">Lançar dia</button><button data-tab="history">Histórico</button><button data-tab="settings">Configurações</button></div></nav><main><div id="storageNotice" class="notice" hidden></div>
-<section id="dashboard"><h2 class="tab-title">Painel de desempenho</h2><div class="toolbar"><label>Data de referência<input id="refDate" type="date"></label><label>Período<select id="period"><option value="week">Semana (seg–dom)</option><option value="month">Mês</option></select></label><button id="newEntry">+ Lançar dia</button></div><p class="sub" id="range"></p><div class="card hero"><div class="two"><div><small>Resultado líquido do período até a referência</small><strong id="net">R$ 0,00</strong><div class="sub" id="netNote"></div></div><div><small>Faturamento bruto</small><strong id="gross">R$ 0,00</strong><div class="sub" id="margin"></div></div></div></div><div id="setupHint" class="notice" hidden>Configure o valor da locação antes de avaliar seu lucro. <button class="secondary" id="setupRent">Configurar locação</button></div><div class="section-title"><h3>Rentabilidade</h3><span class="sub">Por km e hora</span></div><div class="grid" id="primaryMetrics"></div><div class="section-title"><h3>Metas de resultado</h3><span class="sub">Semana e mês</span></div><div class="two"><div class="card goal" id="weekGoal"></div><div class="card goal" id="monthGoal"></div></div><div class="section-title"><h3>Despesas acumuladas</h3></div><div class="summary-row" id="costSummary"></div><div class="section-title"><h3>Franquia contratual</h3></div><div class="card quota-card"><div id="kmQuota"></div></div><div class="section-title"><h3>Detalhes da operação</h3></div><div class="grid" id="metrics"></div><div class="spacer"></div><div class="two"><div class="card"><h3>Composição de gastos</h3><div id="expenses"></div></div><div class="card"><h3>Desempenho diário</h3><div id="dailyBars"></div></div></div></section>
-<section id="entry" hidden><h2>Lançamento diário</h2><p class="sub">Informe os valores recebidos e os quilômetros totais do trabalho, inclusive deslocamentos sem passageiro. Um registro por dia.</p><form id="entryForm" class="card"><fieldset><legend>Identificação e jornada</legend><div class="grid"><label>Data<input name="date" type="date" required></label><label>Quilômetros rodados<input name="km" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0"></label><label>Horas trabalhadas<input name="hours" type="number" min="0" max="24" step="1" inputmode="numeric" placeholder="0"></label><label>Minutos adicionais<input name="minutes" type="number" min="0" max="59" step="1" inputmode="numeric" placeholder="0"></label><label>Corridas realizadas<input name="trips" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label><label>Energia recarregada (kWh)<input name="kwh" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label></div></fieldset><fieldset><legend>Receitas (R$)</legend><div class="grid" id="incomeFields"></div></fieldset><fieldset><legend>Despesas variáveis (R$)</legend><div class="grid" id="expenseFields"></div><details id="extraDetails"><summary>Outras despesas e ajustes</summary><div class="grid" id="extraExpenseFields"></div></details><p class="sub">A locação fixa é calculada automaticamente pelas configurações. Use “Locação extra” somente para valores adicionais não contemplados na taxa fixa.</p></fieldset><label>Observações<textarea name="notes" rows="2" maxlength="1000" placeholder="Recarga no almoço, manutenção, eventos…"></textarea></label><p id="entryPreview" class="notice"></p><div class="actions entry-actions"><button type="submit">Salvar lançamento</button><button type="button" class="secondary" id="cancelEntry">Cancelar</button></div></form></section>
-<section id="history" hidden><h2>Histórico de lançamentos</h2><div class="toolbar"><label>Filtrar mês<input id="historyMonth" type="month"></label><button class="secondary" id="allHistory">Todos</button><button class="secondary" id="exportCSV">Exportar CSV do filtro</button></div><div class="card tablewrap"><table><thead><tr><th>Data</th><th>Bruto</th><th>Variáveis</th><th>Locação fixa</th><th>Líquido</th><th>Km</th><th>Horas</th><th>Ações</th></tr></thead><tbody id="historyRows"></tbody></table><p class="sub" id="historyNote"></p></div></section>
-<section id="settings" hidden><h2>Configurações</h2><form id="settingsForm" class="card"><fieldset><legend>Metas de resultado</legend><div class="grid"><label>Meta semanal (R$)<input name="weeklyGoal" type="number" min="0" step="0.01" required></label><label>Meta mensal (R$)<input name="monthlyGoal" type="number" min="0" step="0.01" required></label><label>Tipo de meta<select name="goalType"><option value="net">Líquido após despesas</option><option value="gross">Faturamento bruto</option></select></label><label>Franquia semanal (km)<input name="quota" type="number" min="0" step="1" required></label><label>Início da semana da franquia<select name="quotaDay"><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label></div></fieldset><fieldset><legend>Locação fixa</legend><div class="grid"><label>Valor (R$)<input name="rent" type="number" min="0" step="0.01" required></label><label>Periodicidade<select name="rentPeriod"><option value="week">Semanal</option><option value="month">Mensal</option></select></label><label>Vigência inicial do valor<input name="rentStart" type="date" required></label></div><p class="sub">O valor é apropriado por dia, inclusive folgas, a partir da vigência. Alterar a locação cria uma nova vigência; as anteriores são preservadas. Para corrigir uma vigência, informe a mesma data. O painel exibe custos acumulados e a locação prevista até o fim do período.</p><div id="rentHistory" class="sub"></div></fieldset><button type="submit">Salvar configurações</button></form><div class="card"><h3>Dados e segurança</h3><p class="sub">Os dados ficam no navegador deste dispositivo, sem conta ou sincronização. Exporte backups regularmente, especialmente antes de limpar os dados do Safari ou trocar de aparelho.</p><div class="actions"><button class="secondary" id="backup">Exportar backup JSON</button><button class="secondary" id="restore">Restaurar backup</button><input type="file" accept="application/json,.json" id="importFile" hidden style="display:none"></div></div></section></main><div id="toast" class="toast" role="status" hidden></div>
-<script>
-'use strict';
-const $=id=>document.getElementById(id), income={uber:'Uber',app99:'99',otherIncome:'Outras receitas / gorjetas'}, expense={charge:'Recarga',fuel:'Combustível',food:'Alimentação',parking:'Estacionamento',tolls:'Pedágios',cleaning:'Lavagem',maintenance:'Manutenção',rentExtra:'Locação extra',otherCost:'Outras despesas'}, nums=['km','hours','minutes','trips','kwh',...Object.keys(income),...Object.keys(expense)], KEY='rota-driver-v1';
-const money=x=>Number(x).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), fmt=(x,d=1)=>Number(x).toLocaleString('pt-BR',{maximumFractionDigits:d}), pct=x=>fmt(x,1)+'%', n=x=>Number(x)||0, esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const today=()=>dateKey(new Date()), dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, parse=d=>new Date(d+'T12:00:00'), add=(d,k)=>{let t=parse(d);t.setDate(t.getDate()+k);return dateKey(t)}, validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(parse(d))&&dateKey(parse(d))===d, short=d=>parse(d).toLocaleDateString('pt-BR'), daysMonth=d=>new Date(parse(d).getFullYear(),parse(d).getMonth()+1,0).getDate();
-function bounds(d,p){let t=parse(d);if(p==='week'){let start=add(d,-(t.getDay()+6)%7);return [start,add(start,6)]}return [d.slice(0,7)+'-01',d.slice(0,7)+'-'+daysMonth(d)]}
-const defaults=()=>({version:1,settings:{weeklyGoal:576.92,monthlyGoal:2500,goalType:'net',quota:1500,quotaDay:1,rates:[]},entries:[]});
-function validated(raw){if(!raw||raw.version!==1||!raw.settings||!Array.isArray(raw.entries))throw Error('Formato de backup inválido.');let s=raw.settings;for(let k of ['weeklyGoal','monthlyGoal','quota'])if(typeof s[k]!=='number'||!Number.isFinite(s[k])||s[k]<0)throw Error('Configuração inválida.');if(!['net','gross'].includes(s.goalType)||!Array.isArray(s.rates))throw Error('Configuração inválida.');let seen=new Set;for(let r of s.rates){if(!validDate(r.start)||seen.has(r.start)||!['week','month'].includes(r.period)||typeof r.amount!=='number'||!Number.isFinite(r.amount)||r.amount<0)throw Error('Locação inválida.');seen.add(r.start)}seen.clear();let entries=raw.entries.map(e=>{if(!validDate(e.date)||e.date>today()||seen.has(e.date))throw Error('Data inválida ou duplicada.');seen.add(e.date);let out={date:e.date,notes:String(e.notes||'').slice(0,1000)};for(let k of nums){let v=e[k]??0;if(typeof v!=='number'||!Number.isFinite(v)||v<0)throw Error('Valor inválido em '+k);out[k]=v}if(out.hours+out.minutes/60>24||out.minutes>=60||!Number.isInteger(out.hours)||!Number.isInteger(out.minutes)||!Number.isInteger(out.trips))throw Error('Jornada ou corridas inválidas.');return out});return {version:1,settings:{weeklyGoal:s.weeklyGoal,monthlyGoal:s.monthlyGoal,goalType:s.goalType,quota:s.quota,quotaDay:Number.isInteger(s.quotaDay)&&s.quotaDay>=0&&s.quotaDay<=6?s.quotaDay:1,rates:s.rates.map(r=>({start:r.start,period:r.period,amount:r.amount})).sort((a,b)=>a.start.localeCompare(b.start))},entries}}
-let state=defaults(), storageOK=true;try{let saved=localStorage.getItem(KEY);if(saved)state=validated(JSON.parse(saved));localStorage.setItem(KEY,JSON.stringify(state))}catch(e){storageOK=false;$('storageNotice').hidden=false;$('storageNotice').textContent='Armazenamento local indisponível ou dados inválidos. Exporte um backup antes de fechar. Nenhum dado antigo foi substituído.'}
-function save(){if(!storageOK)return false;try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){storageOK=false;$('storageNotice').hidden=false;$('storageNotice').textContent='Não foi possível salvar no dispositivo. Exporte um backup antes de fechar.';return false}}
-let timer;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3500)}function persist(t){toast(save()?t:t+' Apenas nesta sessão; faça backup.')}
-function show(tab){document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==tab);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===tab)));if(tab==='dashboard')dashboard();if(tab==='history')history();if(tab==='settings')settingsLoad();window.scrollTo(0,0)}
-function gross(e){return Object.keys(income).reduce((s,k)=>s+n(e[k]),0)}function variable(e){return Object.keys(expense).reduce((s,k)=>s+n(e[k]),0)}function rentDay(d){let r=state.settings.rates.filter(r=>r.start<=d).at(-1);return r?r.amount/(r.period==='week'?7:daysMonth(d)):0}function rentRange(a,b){let sum=0;for(let d=a;d<=b;d=add(d,1))sum+=rentDay(d);return sum}
-function summarize(d,p){let [start,end]=bounds(d,p),cut=d<today()?d:today();if(cut>end)cut=end;let entries=state.entries.filter(e=>e.date>=start&&e.date<=cut),s={start,end,cut,entries,gross:0,variable:0,km:0,hours:0,trips:0,kwh:0,costs:{}};for(let k of Object.keys(expense))s.costs[k]=0;for(let e of entries){s.gross+=gross(e);s.variable+=variable(e);s.km+=e.km;s.hours+=e.hours+e.minutes/60;s.trips+=e.trips;s.kwh+=e.kwh;for(let k of Object.keys(expense))s.costs[k]+=e[k]}s.rent=rentRange(start,cut);s.fullRent=rentRange(start,end);s.cost=s.variable+s.rent;s.net=s.gross-s.cost;return s}
-function metric(label,val,note=''){return `<div class="card metric"><small>${label}</small><strong>${val}</strong>${note?`<div class="sub">${note}</div>`:''}</div>`}function ratio(a,b){return b>0?money(a/b):'—'}function goal(el,s,target,label){let v=state.settings.goalType==='net'?s.net:s.gross;let reached=target>0?v/target*100:0;let missing=Math.max(0,target-v);$(el).innerHTML=`<div class="goalhead"><h3>${label}</h3><strong class="${v<0?'negative':'positive'}">${target?pct(reached):'—'}</strong></div><progress max="100" value="${Math.max(0,Math.min(100,reached))}"></progress><p>${money(v)} de ${money(target)} · ${state.settings.goalType==='net'?'líquido':'bruto'}</p><p>${target?(missing>0?`Faltam <b>${money(missing)}</b> (${pct(Math.max(0,100-reached))})`:`Meta atingida${v>target?' · '+money(v-target)+' acima':''}`):'Meta desativada'}</p>${target&&state.settings.goalType==='net'&&s.fullRent-s.rent>0.005?`<p>Para fechar a meta, ainda precisa gerar <b>${money(Math.max(0,target-v+s.fullRent-s.rent))}</b> após despesas variáveis, considerando a locação restante de ${money(s.fullRent-s.rent)}.</p>`:''}<div class="sub">${short(s.start)} a ${short(s.end)}</div>`}
-function dashboard(){let d=$('refDate').value||today();let s=summarize(d,$('period').value);$('range').textContent=`${short(s.start)} a ${short(s.end)} · acumulado até ${short(s.cut)} · ${s.entries.length} dia(s) lançado(s)`;$('net').textContent=money(s.net);$('net').className=s.net<0?'negative':'positive';$('gross').textContent=money(s.gross);$('netNote').textContent=`Gastos totais: ${money(s.cost)}`;$('margin').textContent=s.gross>0?'Margem líquida: '+pct(s.net/s.gross*100):'Sem receitas no período';$('setupHint').hidden=state.settings.rates.some(r=>r.start<=s.cut);$('primaryMetrics').innerHTML=[metric('Líquido por km',ratio(s.net,s.km)),metric('Líquido por hora',ratio(s.net,s.hours)),metric('Bruto por km',ratio(s.gross,s.km)),metric('Bruto por hora',ratio(s.gross,s.hours))].join('');$('metrics').innerHTML=[metric('Custo por km',ratio(s.cost,s.km)),metric('Gasto total',money(s.cost)),metric('Locação acumulada',money(s.rent),'Prevista no período: '+money(s.fullRent)),metric('Despesas variáveis',money(s.variable)),metric('Km rodados',fmt(s.km)+' km'),metric('Horas trabalhadas',fmt(s.hours,2)+' h'),metric('Corridas',fmt(s.trips,0),'Bruto/corrida: '+ratio(s.gross,s.trips)),metric('Energia recarregada',fmt(s.kwh,2)+' kWh','Custo/kWh: '+ratio(s.costs.charge,s.kwh))].join('');let w=summarize(d,'week'),m=summarize(d,'month');$('costSummary').innerHTML=[['Esta semana',w],['Este mês',m]].map(([label,v])=>`<div class="card"><small class="sub">${label}</small><strong>${money(v.cost)}</strong><p>Locação: ${money(v.rent)}</p><p>Variáveis: ${money(v.variable)}</p><p>Locação restante: ${money(Math.max(0,v.fullRent-v.rent))}</p></div>`).join('');goal('weekGoal',w,state.settings.weeklyGoal,'Meta semanal');goal('monthGoal',m,state.settings.monthlyGoal,'Meta mensal');let costs=[['Locação fixa',s.rent],...Object.entries(s.costs).map(([k,v])=>[expense[k],v])].sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0);$('expenses').innerHTML=costs.length?costs.map(([l,v])=>`<div class="bar"><span>${l}</span><b>${money(v)}</b></div><div class="track"><div class="fill" style="width:${s.cost?v/s.cost*100:0}%"></div></div>`).join(''):'<p class="sub">Nenhuma despesa registrada.</p>';let sorted=[...s.entries].sort((a,b)=>b.date.localeCompare(a.date));$('dailyBars').innerHTML=sorted.length?sorted.map(e=>{let v=gross(e)-variable(e)-rentDay(e.date);return `<div class="bar"><span>${short(e.date).slice(0,5)}</span><b class="${v<0?'negative':'positive'}">${money(v)}</b></div>`}).join(''):'<p class="sub">Nenhum dia lançado.</p>';let q=state.settings.quota,qa=add(d,-((parse(d).getDay()-state.settings.quotaDay+7)%7)),qb=add(qa,6),qkm=state.entries.filter(e=>e.date>=qa&&e.date<=d).reduce((a,e)=>a+e.km,0);$('kmQuota').innerHTML=q?`<div class="goalhead"><h3>Quilometragem semanal</h3><strong class="${qkm>q?'negative':''}">${pct(qkm/q*100)}</strong></div><div class="bar"><span>${fmt(qkm)} de ${fmt(q)} km</span></div><progress max="100" value="${Math.min(100,qkm/q*100)}"></progress><p><b>${qkm>q?'Excedente: '+fmt(qkm-q):'Restam '+fmt(q-qkm)} km</b></p><p class="sub">Ciclo contratual: ${short(qa)} a ${short(qb)} · até ${short(d)}</p>`:'<p class="sub">Franquia desativada.</p>'}
+  <nav>
+    <div class="wrap">
+      <button data-tab="dashboard" aria-current="true">Visão geral</button>
+      <button data-tab="entry">Lançar dia</button>
+      <button data-tab="history">Histórico</button>
+      <button data-tab="settings">Configurações</button>
+    </div>
+  </nav>
 
-function makeFields(obj){return Object.entries(obj).map(([k,l])=>`<label>${l}<input name="${k}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>`).join('')}$('incomeFields').innerHTML=makeFields(income);const mainCosts=['charge','fuel','food','parking','tolls'];$('expenseFields').innerHTML=makeFields(Object.fromEntries(Object.entries(expense).filter(([k])=>mainCosts.includes(k))));$('extraExpenseFields').innerHTML=makeFields(Object.fromEntries(Object.entries(expense).filter(([k])=>!mainCosts.includes(k))));
-let editDate=null;const ef=$('entryForm'),sf=$('settingsForm');function entryOpen(date=today(),editing=false){ef.reset();editDate=editing?date:null;ef.elements.date.value=date;let e=editing?state.entries.find(e=>e.date===date):null;if(e)for(let k of [...nums,'notes'])ef.elements[k].value=e[k];$('extraDetails').open=!!e&&Object.keys(expense).some(k=>!mainCosts.includes(k)&&e[k]>0);preview();show('entry')}function getEntry(){let e={date:ef.elements.date.value,notes:ef.elements.notes.value};for(let k of nums)e[k]=n(ef.elements[k].value);return e}function preview(){let e=getEntry();$('entryPreview').textContent=`Bruto: ${money(gross(e))} · Variáveis: ${money(variable(e))} · Locação: ${money(validDate(e.date)?rentDay(e.date):0)} · Líquido: ${money(gross(e)-variable(e)-(validDate(e.date)?rentDay(e.date):0))}`};ef.addEventListener('input',preview);ef.addEventListener('submit',ev=>{ev.preventDefault();let e=getEntry();if(!validDate(e.date)||e.date>today()){toast('Não registre dias futuros.');return}if(e.hours+e.minutes/60>24){toast('A jornada não pode superar 24h.');return}let duplicate=state.entries.some(x=>x.date===e.date&&x.date!==editDate);if(duplicate&&!confirm('Já existe lançamento nesta data. Substituir?'))return;state.entries=state.entries.filter(x=>x.date!==e.date&&x.date!==editDate);state.entries.push(e);persist('Lançamento salvo.');$('refDate').value=e.date;show('dashboard')});
-function history(){let filter=$('historyMonth').value,entries=state.entries.filter(e=>!filter||e.date.startsWith(filter)).sort((a,b)=>b.date.localeCompare(a.date));$('historyRows').innerHTML=entries.map(e=>`<tr><td>${short(e.date)}${e.notes?' <span title="'+esc(e.notes)+'">*</span>':''}</td><td>${money(gross(e))}</td><td>${money(variable(e))}</td><td>${money(rentDay(e.date))}</td><td>${money(gross(e)-variable(e)-rentDay(e.date))}</td><td>${fmt(e.km)}</td><td>${fmt(e.hours+e.minutes/60,2)}</td><td><button class="secondary" data-edit="${e.date}">Editar</button> <button class="danger" data-delete="${e.date}">Excluir</button></td></tr>`).join('');$('historyNote').textContent=entries.length?`${entries.length} registro(s). O painel e o CSV incluem locação em dias sem lançamento.`:'Nenhum dia lançado neste filtro. A locação configurada ainda é contabilizada no painel e no CSV.'}
-$('historyRows').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.edit)entryOpen(b.dataset.edit,true);if(b.dataset.delete&&confirm('Excluir este lançamento?')){state.entries=state.entries.filter(e=>e.date!==b.dataset.delete);persist('Lançamento excluído.');history()}});
-function settingsLoad(){let s=state.settings;for(let k of ['weeklyGoal','monthlyGoal','goalType','quota','quotaDay'])sf.elements[k].value=s[k];let r=s.rates.at(-1);sf.elements.rent.value=r?.amount??0;sf.elements.rentPeriod.value=r?.period??'week';sf.elements.rentStart.value=r?.start??today();$('rentHistory').innerHTML=s.rates.length?s.rates.map(r=>`<div>${short(r.start)} · ${money(r.amount)} / ${r.period==='week'?'semana':'mês'}</div>`).join(''):'Nenhum valor de locação configurado.'}
-sf.addEventListener('submit',ev=>{ev.preventDefault();let s=state.settings;for(let k of ['weeklyGoal','monthlyGoal','quota','quotaDay'])s[k]=n(sf.elements[k].value);s.goalType=sf.elements.goalType.value;let r={amount:n(sf.elements.rent.value),period:sf.elements.rentPeriod.value,start:sf.elements.rentStart.value};s.rates=s.rates.filter(x=>x.start!==r.start).concat(r).sort((a,b)=>a.start.localeCompare(b.start));persist('Configurações salvas.');show('dashboard')});
-function download(name,body,type){let blob=new Blob([body],{type}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}$('backup').onclick=()=>download('rota-backup-'+today()+'.json',JSON.stringify(state,null,2),'application/json');$('restore').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let next=validated(JSON.parse(await f.text()));if(confirm('Restaurar backup e substituir os dados atuais?')){state=next;persist('Backup restaurado.');show('dashboard')}}catch(err){toast('Não foi possível restaurar: '+err.message)}finally{e.target.value=''}};
-const csvCell=x=>'"'+String(x).replace(/"/g,'""')+'"';$('exportCSV').onclick=()=>{let rows=[['Data','Tipo','Km','Horas','Corridas','kWh',...Object.values(income),...Object.values(expense),'Locação fixa','Bruto','Líquido','Observações']];let filter=$('historyMonth').value,entries=state.entries.filter(e=>!filter||e.date.startsWith(filter)).sort((a,b)=>a.date.localeCompare(b.date));let start=filter?filter+'-01':[entries[0]?.date,state.settings.rates[0]?.start].filter(Boolean).sort()[0],end=filter?bounds(filter+'-01','month')[1]:today();if(end>today())end=today();let byDate=new Map(entries.map(e=>[e.date,e]));let val=x=>Number(x).toFixed(2).replace('.',',');if(start&&start<=end)for(let d=start;d<=end;d=add(d,1)){let e=byDate.get(d),rent=rentDay(d);if(!e&&!rent)continue;e=e||{date:d};let note=e.notes||'';if(/^[\s]*[=+\-@]/.test(note))note="'"+note;rows.push([d,byDate.has(d)?'Lançamento':'Locação sem jornada',val(n(e.km)),val(n(e.hours)+n(e.minutes)/60),n(e.trips),val(n(e.kwh)),...Object.keys(income).map(k=>val(n(e[k]))),...Object.keys(expense).map(k=>val(n(e[k]))),val(rent),val(gross(e)),val(gross(e)-variable(e)-rent),note])}download('rota-historico-'+(filter||'todos')+'.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n'),'text/csv;charset=utf-8')};
-$('refDate').value=today();$('refDate').max=today();ef.elements.date.max=today();$('historyMonth').value=today().slice(0,7);$('refDate').onchange=dashboard;$('period').onchange=dashboard;$('historyMonth').onchange=history;$('allHistory').onclick=()=>{$('historyMonth').value='';history()};$('newEntry').onclick=()=>entryOpen();$('setupRent').onclick=()=>show('settings');$('cancelEntry').onclick=()=>show('dashboard');document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>b.dataset.tab==='entry'?entryOpen():show(b.dataset.tab));dashboard();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script></body></html>
+  <main>
+    <div id="storageNotice" class="notice" hidden></div>
+
+    <section id="dashboard">
+      <h2>Painel de desempenho</h2>
+      <div class="toolbar">
+        <label>Data de referência
+          <input id="refDate" type="date">
+        </label>
+        <label>Período
+          <select id="period">
+            <option value="week">Semana</option>
+            <option value="month">Mês</option>
+          </select>
+        </label>
+        <div class="toolbar-actions">
+          <button id="newEntry">+ Lançar dia</button>
+        </div>
+      </div>
+      <p class="sub" id="rangeText"></p>
+
+      <div class="card hero">
+        <div class="hero-grid">
+          <div>
+            <small>Resultado líquido acumulado</small>
+            <div id="heroNet" class="hero-value">R$ 0,00</div>
+            <p class="sub" id="heroNetNote"></p>
+            <div class="legend" style="margin-top:16px">
+              <span><i class="dot" style="background:#8bb5ff"></i><b id="heroGross">R$ 0,00</b>&nbsp;de bruto</span>
+              <span><i class="dot" style="background:#f6c25d"></i><b id="heroCost" class="expense">R$ 0,00</b>&nbsp;de custos</span>
+              <span><i class="dot" style="background:#b8c7da"></i><b id="heroMargin">0%</b>&nbsp;de margem</span>
+            </div>
+          </div>
+          <div class="hero-stats">
+            <div class="mini-stat">
+              <small>Meta do período</small>
+              <strong id="heroGoalPct">0%</strong>
+              <span class="sub" id="heroGoalText">Sem meta</span>
+            </div>
+            <div class="mini-stat">
+              <small>Km rodados</small>
+              <strong id="heroKm">0</strong>
+              <span class="sub" id="heroKmText">0 km restantes</span>
+            </div>
+            <div class="mini-stat">
+              <small>Horas trabalhadas</small>
+              <strong id="heroHours">0 h</strong>
+              <span class="sub" id="heroTripsText">0 corridas</span>
+            </div>
+            <div class="mini-stat">
+              <small>Locação acumulada</small>
+              <strong id="heroRent" class="rent">R$ 0,00</strong>
+              <span class="sub" id="heroRentNote">Sem locação configurada</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="setupHint" class="notice" hidden>
+        Você ainda não configurou a locação. Sem isso, o resultado líquido pode parecer melhor do que realmente é.
+        <div style="margin-top:10px"><button class="secondary" id="setupRent">Ir para configurações</button></div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <h3>Leitura rápida</h3>
+          <p class="sub">Os números mais importantes para decidir se o dia ou a semana estão valendo a pena.</p>
+        </div>
+      </div>
+      <div class="grid-4" id="quickCards"></div>
+
+      <div class="section-head">
+        <div>
+          <h3>Gráficos</h3>
+          <p class="sub">Tendência diária, comparação entre entradas e saídas e composição dos gastos.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card chart-box">
+          <h3>Evolução diária do líquido</h3>
+          <p class="sub">Como o seu resultado foi variando no período selecionado.</p>
+          <div id="netTrendChart"></div>
+          <div class="legend"><span><i class="dot" style="background:var(--green)"></i>Lucro por dia</span><span><i class="dot" style="background:var(--red)"></i>Prejuízo</span></div>
+        </div>
+        <div class="card chart-box">
+          <h3>Bruto x custos x líquido</h3>
+          <p class="sub">Compare o quanto entrou, o quanto saiu e o que sobrou em cada dia.</p>
+          <div id="compareChart"></div>
+          <div class="legend">
+            <span><i class="dot" style="background:var(--blue)"></i>Bruto</span>
+            <span><i class="dot" style="background:var(--amber)"></i>Custos</span>
+            <span><i class="dot" style="background:var(--green)"></i>Lucro</span><span><i class="dot" style="background:var(--red)"></i>Prejuízo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px">
+        <div class="card">
+          <h3>Metas e franquia</h3>
+          <div class="grid-2" id="goalCards"></div>
+        </div>
+        <div class="card">
+          <h3>Distribuição dos gastos</h3>
+          <p class="sub">Ajuda a enxergar onde o dinheiro está indo.</p>
+          <div class="expense-bars" id="expenseBars"></div><p class="sub" id="costTotals"></p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px">
+        <div class="card">
+          <h3>Resumo operacional</h3>
+          <div class="grid-3" id="opsCards"></div>
+        </div>
+        <div class="card">
+          <h3>Insights rápidos</h3>
+          <div class="hint-list" id="insightsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="entry" hidden>
+      <h2>Lançamento diário</h2>
+      <p class="sub">Preencha um registro por dia. O objetivo é te dar clareza, então deixei o formulário mais dividido e previsível.</p>
+
+      <form id="entryForm" class="card">
+        <div class="block">
+          <h3>1. Jornada</h3>
+          <div class="form-grid">
+            <label>Data
+              <input name="date" type="date" required>
+            </label>
+            <label>Quilômetros rodados
+              <input name="km" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0">
+            </label>
+            <label>Corridas realizadas
+              <input name="trips" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+            </label>
+            <label>Horas trabalhadas
+              <input name="hours" type="number" min="0" max="24" step="1" inputmode="numeric" placeholder="0">
+            </label>
+            <label>Minutos adicionais
+              <input name="minutes" type="number" min="0" max="59" step="1" inputmode="numeric" placeholder="0">
+            </label>
+            <label>Energia recarregada (kWh)
+              <input name="kwh" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0">
+            </label>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3>2. Receitas</h3>
+          <div class="form-grid" id="incomeFields"></div>
+        </div>
+
+        <div class="block">
+          <h3>3. Custos principais</h3>
+          <div class="form-grid" id="expenseFields"></div>
+        </div>
+
+        <details id="moreExpenses">
+          <summary>Custos adicionais</summary>
+          <div class="form-grid" id="extraExpenseFields" style="margin-top:14px"></div>
+        </details>
+
+        <div class="block" style="margin-top:18px">
+          <label>Observações
+            <textarea name="notes" placeholder="Ex.: peguei chuva, trânsito ruim, recarga cheia, promoção da Uber, corrida longa etc."></textarea>
+          </label>
+        </div>
+
+        <div class="preview" id="entryPreview">Bruto: R$ 0,00 · Variáveis: R$ 0,00 · Locação: R$ 0,00 · Líquido: R$ 0,00</div>
+
+        <div class="sticky-actions">
+          <div class="row">
+            <button type="submit">Salvar lançamento</button>
+            <button type="button" class="secondary" id="cancelEntry">Cancelar</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <section id="history" hidden>
+      <h2>Histórico</h2>
+      <p class="sub">Edite registros, filtre por mês e exporte tudo para CSV.</p>
+
+      <div class="history-tools">
+        <label style="min-width:220px">Filtrar por mês
+          <input id="historyMonth" type="month">
+        </label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="secondary" id="allHistory">Ver tudo</button>
+          <button class="secondary" id="exportCSV">Exportar CSV</button>
+        </div>
+      </div>
+      <p class="sub" id="historyNote"></p>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Bruto</th>
+              <th>Variáveis</th>
+              <th>Locação</th>
+              <th>Líquido</th>
+              <th>Km</th>
+              <th>Horas</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </div>
+      <div id="historyEmpty" class="empty" hidden>Nenhum lançamento encontrado para este filtro.</div>
+    </section>
+
+    <section id="settings" hidden>
+      <h2>Configurações</h2>
+      <p class="sub">Defina suas metas, sua franquia e o valor da locação.</p>
+
+      <form id="settingsForm" class="card">
+        <div class="block">
+          <h3>Metas</h3>
+          <div class="form-grid two-col">
+            <label>Meta semanal (R$)
+              <input name="weeklyGoal" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <label>Meta mensal (R$)
+              <input name="monthlyGoal" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <label>Meta baseada em
+              <select name="goalType">
+                <option value="net">Lucro líquido</option>
+                <option value="gross">Faturamento bruto</option>
+              </select>
+            </label>
+            <label>Franquia semanal (km)
+              <input name="quota" type="number" min="0" step="1" inputmode="numeric">
+            </label>
+            <label>Dia de início da franquia
+              <select name="quotaDay">
+                <option value="1">Segunda</option>
+                <option value="0">Domingo</option>
+                <option value="2">Terça</option>
+                <option value="3">Quarta</option>
+                <option value="4">Quinta</option>
+                <option value="5">Sexta</option>
+                <option value="6">Sábado</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3>Locação</h3>
+          <div class="form-grid two-col">
+            <label>Valor da locação
+              <input name="rent" type="number" min="0" step="0.01" inputmode="decimal">
+            </label>
+            <label>Periodicidade
+              <select name="rentPeriod">
+                <option value="week">Semanal</option>
+                <option value="month">Mensal</option>
+              </select>
+            </label>
+            <label>Início de vigência
+              <input name="rentStart" type="date">
+            </label>
+          </div>
+          <div class="notice" style="margin-top:14px;margin-bottom:10px">O histórico de locação é mantido. Se o valor mudar, basta salvar novamente com a nova data de início.</div>
+          <div id="rentHistory" class="sub"></div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          <button type="submit">Salvar configurações</button>
+          <button type="button" class="secondary" id="backup">Backup JSON</button>
+          <button type="button" class="secondary" id="restore">Restaurar backup</button>
+          <input id="importFile" type="file" accept="application/json" hidden>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const KEY='rota-driver-v1';
+    const income={uber:'Uber',app99:'99',tips:'Gorjetas',otherIncome:'Outras receitas'};
+    const expense={charge:'Recarga',fuel:'Combustível',food:'Alimentação',parking:'Estacionamento',tolls:'Pedágios',cleaning:'Lavagem',maintenance:'Manutenção',rentExtra:'Locação extra',otherCost:'Outras despesas'};
+    const nums=['km','hours','minutes','trips','kwh',...Object.keys(income),...Object.keys(expense)];
+    const $=id=>document.getElementById(id);
+    const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const today=()=>dateKey(new Date());
+    const n=v=>Number(v||0);
+    const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+    const money=v=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v||0));
+    const fmt=(v,d=1)=>Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+    const pct=v=>Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+    const short=d=>{if(!d) return ''; const [y,m,day]=d.split('-'); return `${day}/${m}/${y}`};
+    const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const parse=d=>new Date(d+'T12:00:00');
+    const add=(d,days)=>{let x=parse(d); x.setDate(x.getDate()+days); return dateKey(x)};
+    const daysInMonth=d=>{let x=parse(d); return new Date(x.getFullYear(),x.getMonth()+1,0).getDate()};
+    const startOfWeek=d=>{let x=parse(d); let diff=(x.getDay()+6)%7; x.setDate(x.getDate()-diff); return dateKey(x)};
+    const endOfWeek=d=>add(startOfWeek(d),6);
+    function bounds(d,period){
+      if(period==='month'){const x=parse(d); const start=`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-01`; return [start,`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(daysInMonth(d)).padStart(2,'0')}`]}
+      return [startOfWeek(d),endOfWeek(d)];
+    }
+
+    function defaultState(){
+      return {
+        version:1,entries:[],
+        settings:{
+          weeklyGoal:576.92,
+          monthlyGoal:2500,
+          goalType:'net',
+          quota:1500,
+          quotaDay:1,
+          rates:[]
+        }
+      };
+    }
+
+    const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(parse(d))&&dateKey(parse(d))===d;
+    function validated(raw){if(!raw||raw.version!==1||!raw.settings||!Array.isArray(raw.entries))throw Error('Formato de backup inválido.');let s=raw.settings;for(let k of ['weeklyGoal','monthlyGoal','quota'])if(typeof s[k]!=='number'||!Number.isFinite(s[k])||s[k]<0)throw Error('Configuração inválida.');if(!['net','gross'].includes(s.goalType)||!Array.isArray(s.rates))throw Error('Configuração inválida.');let seen=new Set;for(let r of s.rates){if(!validDate(r.start)||seen.has(r.start)||!['week','month'].includes(r.period)||typeof r.amount!=='number'||!Number.isFinite(r.amount)||r.amount<0)throw Error('Locação inválida.');seen.add(r.start)}seen.clear();let entries=raw.entries.map(e=>{if(!validDate(e.date)||e.date>today()||seen.has(e.date))throw Error('Data inválida ou duplicada.');seen.add(e.date);let out={date:e.date,notes:String(e.notes||'').slice(0,1000)};for(let k of nums){let v=e[k]??0;if(typeof v!=='number'||!Number.isFinite(v)||v<0)throw Error('Valor inválido em '+k);out[k]=v}if(out.hours+out.minutes/60>24||out.minutes>=60||!Number.isInteger(out.hours)||!Number.isInteger(out.minutes)||!Number.isInteger(out.trips))throw Error('Jornada ou corridas inválidas.');return out});return {version:1,settings:{weeklyGoal:s.weeklyGoal,monthlyGoal:s.monthlyGoal,goalType:s.goalType,quota:s.quota,quotaDay:Number.isInteger(s.quotaDay)&&s.quotaDay>=0&&s.quotaDay<=6?s.quotaDay:1,rates:s.rates.map(r=>({start:r.start,period:r.period,amount:r.amount})).sort((a,b)=>a.start.localeCompare(b.start))},entries}}
+    function normalizeState(raw){return raw===null?defaultState():validated(raw)}
+    let state=defaultState(),storageOK=true;try{state=normalizeState(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(err){storageOK=false;$('storageNotice').hidden=false;$('storageNotice').textContent='Dados locais indisponíveis ou inválidos. Não serão sobrescritos automaticamente.';}
+    if(state.settings.rates.length===0){
+      // mantem vazio até o usuário configurar
+    }
+
+    function saveState(){if(!storageOK)return false;try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(err){storageOK=false;$('storageNotice').hidden=false;$('storageNotice').textContent='Não foi possível salvar. Exporte um backup antes de sair.';return false}}
+    function toast(msg){let t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+    function storageNotice(){
+      if(!storageOK)return;const test='__rota_test__';
+      try{localStorage.setItem(test,'1'); localStorage.removeItem(test); $('storageNotice').hidden=true}
+      catch(err){$('storageNotice').hidden=false; $('storageNotice').textContent='O armazenamento local do navegador está bloqueado. Seus dados podem não ser salvos neste dispositivo.'}
+    }
+    function persist(msg){const saved=saveState();dashboard();historyRender();settingsLoad();if(msg)toast(saved?msg:msg+' Apenas nesta sessão; faça backup.')}
+
+    function gross(e){return Object.keys(income).reduce((a,k)=>a+n(e[k]),0)}
+    function variable(e){return Object.keys(expense).reduce((a,k)=>a+n(e[k]),0)}
+    function currentRate(date){return [...state.settings.rates].filter(r=>r.start<=date).at(-1)}
+    function rentDay(date){
+      const rate=currentRate(date);
+      if(!rate) return 0;
+      if(rate.period==='week') return rate.amount/7;
+      return rate.amount/daysInMonth(date);
+    }
+
+    function buildDailyRows(refDate,period){
+      const [start,end]=bounds(refDate,period);
+      const cut = refDate < today() ? refDate : today();
+      const map=new Map(state.entries.map(e=>[e.date,e]));
+      const rows=[];
+      if(start>cut) return {start,end,cut,rows:[]};
+      for(let d=start; d<=cut; d=add(d,1)){
+        const e=map.get(d);
+        const g=e?gross(e):0;
+        const v=e?variable(e):0;
+        const r=rentDay(d);
+        rows.push({date:d,gross:g,variable:v,rent:r,cost:v+r,net:g-v-r,km:e?n(e.km):0,hours:e?(n(e.hours)+n(e.minutes)/60):0,trips:e?n(e.trips):0,kwh:e?n(e.kwh):0,entry:e||null});
+      }
+      return {start,end,cut,rows};
+    }
+
+    function summarize(refDate,period){
+      const daily=buildDailyRows(refDate,period);
+      const entries=state.entries.filter(e=>e.date>=daily.start && e.date<=daily.cut).sort((a,b)=>a.date.localeCompare(b.date));
+      const grossSum=daily.rows.reduce((a,r)=>a+r.gross,0);
+      const cost=daily.rows.reduce((a,r)=>a+r.cost,0);
+      const rent=daily.rows.reduce((a,r)=>a+r.rent,0);
+      const fullRent = (()=>{
+        let total=0;
+        for(let d=daily.start; d<=daily.end; d=add(d,1)) total+=rentDay(d);
+        return total;
+      })();
+      const variableSum=daily.rows.reduce((a,r)=>a+r.variable,0);
+      const totals={}; Object.keys(expense).forEach(k=>totals[k]=entries.reduce((a,e)=>a+n(e[k]),0));
+      const km=entries.reduce((a,e)=>a+n(e.km),0);
+      const hours=entries.reduce((a,e)=>a+n(e.hours)+n(e.minutes)/60,0);
+      const trips=entries.reduce((a,e)=>a+n(e.trips),0);
+      const kwh=entries.reduce((a,e)=>a+n(e.kwh),0);
+      return {...daily,entries,gross:grossSum,cost,rent,fullRent,variable:variableSum,net:grossSum-cost,costs:totals,km,hours,trips,kwh};
+    }
+
+    function ratio(num,den){return den>0 ? money(num/den) : '—'}
+    function insightCards(summary){
+      const goalType=state.settings.goalType;
+      const baseValue=goalType==='gross'?summary.gross:summary.net;
+      const goal=summary.cut===today() && $('period').value==='month' ? state.settings.monthlyGoal : $('period').value==='week' ? state.settings.weeklyGoal : state.settings.monthlyGoal;
+      const marginPct=summary.gross>0?summary.net/summary.gross*100:0;
+      const profitState=summary.net>=0?'positive':'negative';
+      return [
+        {title:'Líquido por hora',value:ratio(summary.net,summary.hours),cls:summary.net<0?'negative':'positive',foot:`Bruto/h: ${ratio(summary.gross,summary.hours)}`},
+        {title:'Líquido por km',value:ratio(summary.net,summary.km),cls:summary.net<0?'negative':'positive',foot:`Custo/km: ${ratio(summary.cost,summary.km)}`},
+        {title:'Margem líquida',value:summary.gross>0?pct(marginPct):'—',foot:`Custos: ${money(summary.cost)}`,cls:marginPct>=0?'positive':'negative'},
+        {title:'Meta do período',value:goal>0?pct(baseValue/goal*100):'—',foot:goal>0?`Faltam ${money(Math.max(0,goal-baseValue))}`:'Defina uma meta',cls:baseValue>=goal && goal>0?'positive':'neutral'}
+      ];
+    }
+    function metricCard(item){
+      return `<div class="card metric"><span class="eyebrow">${item.title}</span><strong class="${item.cls||'neutral'}">${item.value}</strong><div class="foot">${item.foot||''}</div></div>`;
+    }
+
+    function goalCard(title,actual,target,color='blue',note=''){
+      const pctValue=target>0?(actual/target*100):0;
+      const remaining=Math.max(0,target-actual);
+      return `
+        <div class="goal-card">
+          <div class="header">
+            <div>
+              <div style="font-weight:800">${title}</div>
+              <div class="sub">${note}</div>
+            </div>
+            <div class="pct ${actual>=target&&target>0?'positive':'neutral'}">${target>0?pct(pctValue):'—'}</div>
+          </div>
+          <div class="track"><div class="fill ${color}" style="width:${clamp(pctValue,0,100)}%"></div></div>
+          <div class="split"><span>Realizado: ${money(actual)}</span><span>Meta: ${money(target)}</span></div>
+          <div class="split" style="margin-top:6px"><span>${target>0?'Falta: '+money(remaining)+' ('+pct(Math.max(0,100-pctValue))+')':'Meta desativada'}</span><span>${actual>=target&&target>0?'Meta batida':'Em andamento'}</span></div>
+        </div>`;
+    }
+
+    function quotaCard(refDate){
+      const q=state.settings.quota;
+      if(!q) return `<div class="goal-card"><div class="sub">Franquia desativada.</div></div>`;
+      const day=Number(state.settings.quotaDay??1);
+      const base=parse(refDate);
+      const diff=(base.getDay()-day+7)%7;
+      const start=add(refDate,-diff);
+      const end=add(start,6);
+      let used=0;
+      state.entries.forEach(e=>{if(e.date>=start&&e.date<=refDate) used+=n(e.km)});
+      const pctValue=used/q*100;
+      return `
+        <div class="goal-card">
+          <div class="header">
+            <div>
+              <div style="font-weight:800">Franquia semanal</div>
+              <div class="sub">${short(start)} a ${short(end)}</div>
+            </div>
+            <div class="pct ${used>q?'negative':'neutral'}">${pct(pctValue)}</div>
+          </div>
+          <div class="track"><div class="fill amber" style="width:${clamp(pctValue,0,100)}%"></div></div>
+          <div class="split"><span>Usados: ${fmt(used,0)} km</span><span>Limite: ${fmt(q,0)} km</span></div>
+          <div class="split" style="margin-top:6px"><span>${used>q?`Excedente: ${fmt(used-q,0)} km`:`Restam ${fmt(q-used,0)} km`}</span><span>Até ${short(refDate)}</span></div>
+        </div>`;
+    }
+
+    function renderBarChart(rows, key, options={}){
+      if(!rows.length||!rows.some(r=>r.gross||r.cost||r.entry)) return '<div class="empty">Sem dados suficientes para gerar este gráfico.</div>';
+      const width=800, height=230, padding={top:16,right:14,bottom:30,left:14};
+      const values=rows.map(r=>n(r[key]));
+      const max=Math.max(...values.map(v=>Math.abs(v)),1);
+      const innerW=width-padding.left-padding.right;
+      const innerH=height-padding.top-padding.bottom;
+      const step=innerW/rows.length;
+      const barW=Math.min(24,step*0.58);
+      const zeroY=padding.top + innerH/2;
+      const verticalScale=v=>innerH/2 * (Math.abs(v)/max);
+      const bars=rows.map((r,i)=>{
+        const v=n(r[key]);
+        const x=padding.left + step*i + (step-barW)/2;
+        const h=verticalScale(v);
+        const y=v>=0 ? zeroY-h : zeroY;
+        const fill=v>=0 ? (options.positive||'#08783f') : (options.negative||'#c64040');
+        return `<g><rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="5" fill="${fill}"></rect><text x="${x+barW/2}" y="${height-8}" text-anchor="middle" font-size="10" fill="#607388">${r.date.slice(8)}</text></g>`;
+      }).join('');
+      const labels=[max,0,-max].map(v=>{
+        const y=v===max?padding.top+8:v===0?zeroY-4:height-padding.bottom+4;
+        return `<text x="${padding.left}" y="${y}" font-size="10" fill="#8494a6">${v===0?'0':money(v)}</text>`;
+      }).join('');
+      return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Gráfico de barras"><line x1="${padding.left}" y1="${zeroY}" x2="${width-padding.right}" y2="${zeroY}" stroke="#d9e4ef"></line>${bars}${labels}</svg>`;
+    }
+
+    function renderGroupedBars(rows){
+      if(!rows.length||!rows.some(r=>r.gross||r.cost||r.entry)) return '<div class="empty">Sem dados suficientes para gerar este gráfico.</div>';
+      const width=800, height=230, padding={top:18,right:10,bottom:30,left:14};
+      const values=[]; rows.forEach(r=>values.push(r.gross,r.cost,r.net));
+      const max=Math.max(...values.map(v=>Math.abs(v)),1);
+      const innerW=width-padding.left-padding.right;
+      const innerH=height-padding.top-padding.bottom;
+      const step=innerW/rows.length;
+      const band=step*0.72;
+      const gap=Math.min(3,band/12);const barW=Math.max(1,Math.min(14,(band-gap*2)/3));
+      const zeroY=padding.top + innerH/2;
+      const scale=v=>innerH/2*(Math.abs(v)/max);
+      const series=[
+        {key:'gross',color:'#276ef1'},
+        {key:'cost',color:'#b9650b'},
+        {key:'net',color:'#08783f',negative:'#c64040'}
+      ];
+      const bars=rows.map((r,i)=>{
+        const baseX=padding.left + step*i + (step-band)/2;
+        const cols=series.map((s,j)=>{
+          const v=n(r[s.key]);
+          const x=baseX + j*(barW+gap);
+          const h=scale(v);
+          const y=v>=0 ? zeroY-h : zeroY;
+          const fill=(s.key==='net' && v<0) ? s.negative : s.color;
+          return `<rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${fill}"></rect>`;
+        }).join('');
+        return `<g>${cols}<text x="${baseX+band/2}" y="${height-8}" text-anchor="middle" font-size="10" fill="#607388">${r.date.slice(8)}</text></g>`;
+      }).join('');
+      return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Comparativo diário"><line x1="${padding.left}" y1="${zeroY}" x2="${width-padding.right}" y2="${zeroY}" stroke="#d9e4ef"></line>${bars}</svg>`;
+    }
+
+    function expenseBreakdownHTML(summary){
+      const items=[['Locação fixa',summary.rent],...Object.entries(summary.costs).map(([k,v])=>[expense[k],v])].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+      if(!items.length) return '<div class="empty">Nenhuma despesa registrada no período.</div>';
+      return items.map(([label,val])=>{
+        const width=summary.cost>0?val/summary.cost*100:0;const isRent=label.startsWith('Locação');
+        return `<div class="expense-item"><div class="row"><span>${label}</span><b class="${isRent?'rent':'expense'}">${money(val)}</b></div><div class="track"><div class="fill ${isRent?'red':'orange'}" style="width:${clamp(width,0,100)}%"></div></div><div class="sub">${pct(width)} do custo total</div></div>`;
+      }).join('');
+    }
+
+    function insights(summary){
+      const arr=[];
+      const netPerHour=summary.hours>0?summary.net/summary.hours:0;
+      const netPerKm=summary.km>0?summary.net/summary.km:0;
+      const biggest=Object.entries(summary.costs).sort((a,b)=>b[1]-a[1])[0];
+      arr.push({title:'Resultado geral',text:summary.net>=0?`Você está operando no azul com ${money(summary.net)} de lucro líquido neste período.`:`Você está no vermelho em ${money(Math.abs(summary.net))}. Vale revisar custos e ritmo.`});
+      arr.push({title:'Eficiência',text:summary.hours>0?`Seu líquido por hora está em ${money(netPerHour)} e o líquido por km está em ${money(netPerKm)}.`:'Registre horas e quilômetros para medir a eficiência real.'});
+      if(biggest && biggest[1]>0) arr.push({title:'Maior gasto variável',text:`${expense[biggest[0]]} é o maior custo variável do período, somando ${money(biggest[1])}.`});
+      else arr.push({title:'Despesas',text:'Ainda não há despesas variáveis registradas neste período.'});
+      return arr.map(x=>`<div class="hint"><strong>${x.title}</strong><p>${x.text}</p></div>`).join('');
+    }
+
+    function dashboard(){
+      const ref=$('refDate').value || today();
+      const period=$('period').value;
+      const s=summarize(ref,period);
+      const week=summarize(ref,'week');
+      const month=summarize(ref,'month');
+      $('rangeText').textContent=`${short(s.start)} a ${short(s.end)} · acumulado até ${short(s.cut)} · ${s.entries.length} registro(s)`;
+      $('heroNet').textContent=money(s.net);
+      $('heroNet').className='hero-value ' + (s.net<0?'negative':'positive');
+      $('heroNetNote').textContent=`Custos totais de ${money(s.cost)} no período selecionado.`;
+      $('heroGross').textContent=money(s.gross);
+      $('heroCost').textContent=money(s.cost);
+      $('heroMargin').textContent=s.gross>0?pct(s.net/s.gross*100):'—';
+      const goalBase=state.settings.goalType==='gross'?s.gross:s.net;
+      const goalTarget=period==='week'?state.settings.weeklyGoal:state.settings.monthlyGoal;
+      $('heroGoalPct').textContent=goalTarget>0?pct(goalBase/goalTarget*100):'—';
+      $('heroGoalText').textContent=goalTarget>0?`Faltam ${money(Math.max(0,goalTarget-goalBase))}`:'Configure uma meta';
+      $('heroKm').textContent=fmt(s.km,0);
+      $('heroKmText').textContent=s.km>0?`${ratio(s.net,s.km)} por km`:'Sem km lançados';
+      $('heroHours').textContent=s.hours>0?fmt(s.hours,1)+' h':'0 h';
+      $('heroTripsText').textContent=`${fmt(s.trips,0)} corridas`;
+      $('heroRent').textContent=money(s.rent);
+      $('heroRentNote').textContent=s.fullRent>0?`Prevista no período: ${money(s.fullRent)}`:'Sem locação configurada';
+      $('setupHint').hidden=!!currentRate(ref);
+      $('quickCards').innerHTML=insightCards(s).map(metricCard).join('');
+      $('netTrendChart').innerHTML=renderBarChart(s.rows,'net',{positive:'#08783f',negative:'#c64040'});
+      $('compareChart').innerHTML=renderGroupedBars(s.rows);
+      $('goalCards').innerHTML = goalCard('Meta semanal', state.settings.goalType==='gross'?week.gross:week.net, state.settings.weeklyGoal, state.settings.goalType==='gross'?'blue':'green', state.settings.goalType==='gross'?'Base: faturamento bruto':'Base: lucro líquido')
+        + goalCard('Meta mensal', state.settings.goalType==='gross'?month.gross:month.net, state.settings.monthlyGoal, state.settings.goalType==='gross'?'blue':'green', state.settings.goalType==='gross'?'Base: faturamento bruto':'Base: lucro líquido')
+        + quotaCard(ref);
+      $('expenseBars').innerHTML=expenseBreakdownHTML(s);$('costTotals').textContent=`Despesas acumuladas: semana ${money(week.cost)} · mês ${money(month.cost)}`;
+      const ops=[
+        {title:'Bruto por hora',value:ratio(s.gross,s.hours),foot:`Bruto por km: ${ratio(s.gross,s.km)}`},
+        {title:'Custo por km',value:ratio(s.cost,s.km),cls:'expense',foot:`Custo variável: ${money(s.variable)}`},
+        {title:'Corridas',value:fmt(s.trips,0),foot:s.trips>0?`Bruto/corrida: ${ratio(s.gross,s.trips)}`:'Sem corridas lançadas'},
+        {title:'Recarga (kWh)',value:fmt(s.kwh,2),foot:s.kwh>0?`Custo por kWh: ${money((s.costs.charge||0)/s.kwh)}`:'Sem recargas lançadas'},
+        {title:'Locação restante',value:money(Math.max(0,s.fullRent-s.rent)),cls:'rent',foot:'Até o fim do período'},
+        {title:'Dias lançados',value:fmt(s.entries.length,0),foot:`de ${fmt(s.rows.length,0)} dias acumulados`}
+      ];
+      $('opsCards').innerHTML=ops.map(metricCard).join('');
+      $('insightsList').innerHTML=insights(s);
+    }
+
+    function fillFields(){
+      $('incomeFields').innerHTML=Object.entries(income).map(([k,label])=>`<label>${label}<input name="${k}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>`).join('');
+      const main=['charge','fuel','food','parking','tolls'];
+      $('expenseFields').innerHTML=Object.entries(expense).filter(([k])=>main.includes(k)).map(([k,label])=>`<label>${label}<input name="${k}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>`).join('');
+      $('extraExpenseFields').innerHTML=Object.entries(expense).filter(([k])=>!main.includes(k)).map(([k,label])=>`<label>${label}<input name="${k}" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label>`).join('');
+    }
+
+    let editingDate=null;
+    const entryForm=$('entryForm');
+    function entryData(){
+      const data={date:entryForm.elements.date.value,notes:entryForm.elements.notes.value||''};
+      nums.forEach(k=>data[k]=n(entryForm.elements[k]?.value));
+      return data;
+    }
+    function entryPreview(){
+      const e=entryData();
+      const rent=/^\d{4}-\d{2}-\d{2}$/.test(e.date)?rentDay(e.date):0;
+      const grossValue=gross(e), variableValue=variable(e), netValue=grossValue-variableValue-rent;
+      $('entryPreview').textContent=`Bruto: ${money(grossValue)} · Variáveis: ${money(variableValue)} · Locação: ${money(rent)} · Líquido: ${money(netValue)}`;
+    }
+    function openEntry(date=today(), editing=false){
+      entryForm.reset();
+      editingDate=editing?date:null;
+      entryForm.elements.date.max=today();entryForm.elements.date.value=date;
+      const item=editing?state.entries.find(e=>e.date===date):null;
+      if(item){
+        nums.forEach(k=>{ if(entryForm.elements[k]) entryForm.elements[k].value=item[k]||''; });
+        entryForm.elements.notes.value=item.notes||'';
+      }
+      $('moreExpenses').open=!!item && ['cleaning','maintenance','rentExtra','otherCost'].some(k=>n(item[k])>0);
+      entryPreview();
+      show('entry');
+    }
+
+    function historyRender(){
+      const filter=$('historyMonth').value;
+      const entries=state.entries.filter(e=>!filter || e.date.startsWith(filter)).sort((a,b)=>b.date.localeCompare(a.date));
+      $('historyRows').innerHTML=entries.map(e=>`<tr><td>${short(e.date)}${e.notes?` <span title="${esc(e.notes)}">*</span>`:''}</td><td>${money(gross(e))}</td><td>${money(variable(e))}</td><td>${money(rentDay(e.date))}</td><td class="${gross(e)-variable(e)-rentDay(e.date)<0?'negative':'positive'}">${money(gross(e)-variable(e)-rentDay(e.date))}</td><td>${fmt(e.km,1)}</td><td>${fmt(n(e.hours)+n(e.minutes)/60,1)}</td><td><button class="secondary" data-edit="${e.date}">Editar</button> <button class="danger" data-delete="${e.date}">Excluir</button></td></tr>`).join('');
+      $('historyEmpty').hidden=entries.length>0;
+      $('historyNote').textContent=entries.length?`${entries.length} registro(s) encontrados.`:'Sem resultados neste filtro.';
+    }
+
+    const settingsForm=$('settingsForm');
+    function settingsLoad(){
+      const s=state.settings;
+      settingsForm.elements.weeklyGoal.value=s.weeklyGoal;
+      settingsForm.elements.monthlyGoal.value=s.monthlyGoal;
+      settingsForm.elements.goalType.value=s.goalType||'net';
+      settingsForm.elements.quota.value=s.quota;
+      settingsForm.elements.quotaDay.value=String(s.quotaDay ?? 1);
+      const last=s.rates.at(-1);
+      settingsForm.elements.rent.value=last?.amount ?? '';
+      settingsForm.elements.rentPeriod.value=last?.period ?? 'week';
+      settingsForm.elements.rentStart.value=last?.start ?? today();
+      $('rentHistory').innerHTML=s.rates.length ? s.rates.map(r=>`<div>${short(r.start)} · ${money(r.amount)} / ${r.period==='week'?'semana':'mês'}</div>`).join('') : 'Nenhum valor de locação configurado.';
+    }
+
+    function show(tab){
+      document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current', String(b.dataset.tab===tab)));
+      document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==tab);
+      if(tab==='dashboard') dashboard();
+      if(tab==='history') historyRender();
+      if(tab==='settings') settingsLoad();
+    }
+
+    entryForm.addEventListener('input',entryPreview);
+    entryForm.addEventListener('submit',ev=>{
+      ev.preventDefault();
+      const e=entryData();
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date)){toast('Informe uma data válida.'); return;}
+      if(e.date>today()){toast('Não é permitido lançar datas futuras.'); return;}
+      if(n(e.hours)+n(e.minutes)/60>24){toast('A jornada não pode superar 24 horas.'); return;}
+      const duplicate=state.entries.some(x=>x.date===e.date && x.date!==editingDate);
+      if(duplicate && !confirm('Já existe lançamento nesta data. Deseja substituir?')) return;
+      state.entries=state.entries.filter(x=>x.date!==e.date && x.date!==editingDate);
+      state.entries.push(e);
+      state.entries.sort((a,b)=>a.date.localeCompare(b.date));
+      persist('Lançamento salvo.');
+      $('refDate').value=e.date;
+      show('dashboard');
+    });
+
+    $('historyRows').addEventListener('click',ev=>{
+      const b=ev.target.closest('button'); if(!b) return;
+      if(b.dataset.edit) openEntry(b.dataset.edit,true);
+      if(b.dataset.delete && confirm('Excluir este lançamento?')){ state.entries=state.entries.filter(e=>e.date!==b.dataset.delete); persist('Lançamento excluído.'); }
+    });
+
+    settingsForm.addEventListener('submit',ev=>{
+      ev.preventDefault();
+      state.settings.weeklyGoal=n(settingsForm.elements.weeklyGoal.value);
+      state.settings.monthlyGoal=n(settingsForm.elements.monthlyGoal.value);
+      state.settings.goalType=settingsForm.elements.goalType.value==='gross'?'gross':'net';
+      state.settings.quota=n(settingsForm.elements.quota.value);
+      state.settings.quotaDay=n(settingsForm.elements.quotaDay.value);
+      const rate={amount:n(settingsForm.elements.rent.value),period:settingsForm.elements.rentPeriod.value==='month'?'month':'week',start:settingsForm.elements.rentStart.value||today()};
+      if(settingsForm.elements.rent.value!==''){
+        state.settings.rates=state.settings.rates.filter(r=>r.start!==rate.start).concat(rate).sort((a,b)=>a.start.localeCompare(b.start));
+      }
+      persist('Configurações salvas.');
+      show('dashboard');
+    });
+
+    function download(name,body,type){const blob=new Blob([body],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)}
+    $('backup').onclick=()=>download('rota-backup-'+today()+'.json',JSON.stringify(state,null,2),'application/json');
+    $('restore').onclick=()=>$('importFile').click();
+    $('importFile').addEventListener('change', async ev=>{
+      try{
+        const file=ev.target.files[0]; if(!file) return;
+        const text=await file.text();
+        const next=normalizeState(JSON.parse(text));
+        if(confirm('Restaurar este backup e substituir os dados atuais?')){ state=next; persist('Backup restaurado.'); show('dashboard'); }
+      }catch(err){ toast('Não foi possível restaurar o backup.'); }
+      finally{ ev.target.value=''; }
+    });
+
+    $('exportCSV').onclick=()=>{
+      const filter=$('historyMonth').value;
+      const entries=state.entries.filter(e=>!filter || e.date.startsWith(filter)).sort((a,b)=>a.date.localeCompare(b.date));
+      const rows=[['Data','Tipo','Km','Horas','Corridas','kWh',...Object.values(income),...Object.values(expense),'Locação fixa','Bruto','Líquido','Observações']];
+      const val=x=>Number(x||0).toFixed(2).replace('.',',');
+      const first=filter?`${filter}-01`:[entries[0]?.date,state.settings.rates[0]?.start].filter(Boolean).sort()[0];
+      const last=filter?bounds(`${filter}-01`,'month')[1]:today();
+      const byDate=new Map(entries.map(e=>[e.date,e]));
+      if(first){
+        for(let d=first; d<=last && d<=today(); d=add(d,1)){
+          const e=byDate.get(d);
+          const rent=rentDay(d);
+          if(!e && !rent) continue;
+          const item=e || {date:d,notes:''};
+          let notes=item.notes || '';
+          if(/^[\s]*[=+\-@]/.test(notes)) notes="'"+notes;
+          rows.push([
+            d,
+            e?'Lançamento':'Locação sem jornada',
+            val(item.km),
+            val(n(item.hours)+n(item.minutes)/60),
+            n(item.trips),
+            val(item.kwh),
+            ...Object.keys(income).map(k=>val(item[k])),
+            ...Object.keys(expense).map(k=>val(item[k])),
+            val(rent),
+            val(gross(item)),
+            val(gross(item)-variable(item)-rent),
+            notes
+          ]);
+        }
+      }
+      const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+      download(`rota-historico-${filter||'todos'}.csv`,csv,'text/csv;charset=utf-8');
+    };
+
+    $('refDate').value=today();
+    $('refDate').max=today();
+    $('historyMonth').value=today().slice(0,7);
+    $('newEntry').onclick=()=>openEntry();
+    $('cancelEntry').onclick=()=>show('dashboard');
+    $('setupRent').onclick=()=>show('settings');
+    $('refDate').onchange=dashboard;
+    $('period').onchange=dashboard;
+    $('historyMonth').onchange=historyRender;
+    $('allHistory').onclick=()=>{$('historyMonth').value=''; historyRender();};
+    document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ if(b.dataset.tab==='entry') openEntry(); else show(b.dataset.tab); });
+    fillFields();
+    storageNotice();
+    settingsLoad();
+    historyRender();
+    dashboard();
+    if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  </script>
+</body>
+</html>
