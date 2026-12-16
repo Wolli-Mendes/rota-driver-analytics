@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <title>ROTA | Driver Analytics 1.2.1</title>
+  <title>ROTA | Driver Analytics 1.2.2</title>
   <style>
     :root{
       color-scheme: light;
@@ -145,7 +145,7 @@
       .sticky-actions .row{display:grid}
       .tablewrap table{min-width:760px}
     }
-  </style>
+  .modebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:14px}.modebar.testing{background:#fff3d9;border-color:#e7bd65;color:#754600}.modebar strong{display:block;font-size:14px}.modebar p{margin:2px 0;font-size:12px}.modebar button{min-height:44px}.confirm-panel{padding:14px;border:1px solid #e5b6b6;background:#fff5f5;border-radius:14px;margin:12px 0}.confirm-panel .actions-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.confirm-panel label{display:flex;align-items:center;gap:10px;margin:12px 0}.confirm-panel input[type=checkbox]{width:22px;height:22px;min-height:0;margin:0;flex:none}.delete-actions{display:flex;gap:8px;flex-wrap:wrap}.data-tools{margin-top:12px}.data-tools button{margin:6px 6px 0 0}button:disabled{opacity:.5;cursor:not-allowed}.testing-tag{font-weight:800;color:#754600}</style>
 </head>
 <body>
   <header>
@@ -154,7 +154,7 @@
         <h1>ROTA<span style="color:#79e3c6">.</span></h1>
         <p>DRIVER ANALYTICS · Sua operação em visão clara</p>
       </div>
-      <div class="pill">v1.2.1 · UX revisto + gráficos</div>
+      <div class="pill">v1.2.2 · Driver Analytics</div>
     </div>
   </header>
 
@@ -169,6 +169,7 @@
 
   <main>
     <div id="storageNotice" class="notice" hidden></div>
+<div id="modeBar" class="modebar"><div><strong id="modeTitle">Modo real</strong><p id="modeDesc">Lançamentos salvos neste dispositivo.</p></div><button id="modeToggle" class="secondary" type="button">Ativar modo teste</button></div>
 
     <section id="dashboard">
       <h2>Painel de desempenho</h2>
@@ -362,6 +363,7 @@
         </div>
       </div>
       <p class="sub" id="historyNote"></p>
+<div id="deletePanel" class="confirm-panel" hidden><strong id="deleteText"></strong><p class="sub">A exclusão não pode ser desfeita sem backup.</p><div class="actions-row"><button type="button" id="deleteYes" class="danger">Confirmar exclusão</button><button type="button" id="deleteNo" class="secondary">Cancelar</button></div></div>
 
       <div class="tablewrap">
         <table>
@@ -447,6 +449,7 @@
           <input id="importFile" type="file" accept="application/json" hidden>
         </div>
       </form>
+<div class="card data-tools"><h3>Gerenciar dados</h3><p class="sub">Use o modo teste para experimentar sem alterar seus lançamentos reais. Para remover simulações antigas, limpe os lançamentos do ambiente atual.</p><button type="button" id="clearOpen" class="danger">Limpar lançamentos</button><div id="clearPanel" class="confirm-panel" hidden><strong id="clearText"></strong><p class="sub">Metas e franquia serão mantidas. Faça um backup antes se houver dados reais.</p><label><input type="checkbox" id="clearRent">Limpar também o histórico de locação (custos fixos)</label><p class="sub">Marque somente se a locação também foi cadastrada para simulação. Sem isso, a locação continuará aparecendo no painel.</p><div class="actions-row"><button type="button" id="clearYes" class="danger">Confirmar limpeza</button><button type="button" id="clearNo" class="secondary">Cancelar</button></div></div></div>
     </section>
   </main>
 
@@ -496,14 +499,14 @@
       // mantem vazio até o usuário configurar
     }
 
-    function saveState(){if(!storageOK)return false;try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(err){storageOK=false;$('storageNotice').hidden=false;$('storageNotice').textContent='Não foi possível salvar. Exporte um backup antes de sair.';return false}}
+    let testMode=false,realState=null,pendingDelete=null;function saveState(){if(testMode)return true;if(!storageOK)return false;try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(err){storageOK=false;$('storageNotice').hidden=false;$('storageNotice').textContent='Não foi possível salvar. Exporte um backup antes de sair.';return false}}
     function toast(msg){let t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
     function storageNotice(){
       if(!storageOK)return;const test='__rota_test__';
       try{localStorage.setItem(test,'1'); localStorage.removeItem(test); $('storageNotice').hidden=true}
       catch(err){$('storageNotice').hidden=false; $('storageNotice').textContent='O armazenamento local do navegador está bloqueado. Seus dados podem não ser salvos neste dispositivo.'}
     }
-    function persist(msg){const saved=saveState();dashboard();historyRender();settingsLoad();if(msg)toast(saved?msg:msg+' Apenas nesta sessão; faça backup.')}
+    function persist(msg){const saved=saveState();dashboard();historyRender();settingsLoad();if(msg)toast(saved?(testMode?'Teste: '+msg:msg):msg+' Apenas nesta sessão; faça backup.')}
 
     function gross(e){return Object.keys(income).reduce((a,k)=>a+n(e[k]),0)}
     function variable(e){return Object.keys(expense).reduce((a,k)=>a+n(e[k]),0)}
@@ -793,6 +796,7 @@
     }
 
     function show(tab){
+      closePanels();
       document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current', String(b.dataset.tab===tab)));
       document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==tab);
       if(tab==='dashboard') dashboard();
@@ -820,9 +824,19 @@
     $('historyRows').addEventListener('click',ev=>{
       const b=ev.target.closest('button'); if(!b) return;
       if(b.dataset.edit) openEntry(b.dataset.edit,true);
-      if(b.dataset.delete && confirm('Excluir este lançamento?')){ state.entries=state.entries.filter(e=>e.date!==b.dataset.delete); persist('Lançamento excluído.'); }
+      if(b.dataset.delete){pendingDelete=b.dataset.delete;$('deleteText').textContent='Excluir o lançamento de '+short(pendingDelete)+'?';$('deletePanel').hidden=false;$('deletePanel').scrollIntoView({block:'nearest'});}
     });
 
+    function closePanels(){pendingDelete=null;$('deletePanel').hidden=true;$('clearPanel').hidden=true;$('clearRent').checked=false}
+    function updateMode(){ $('modeBar').classList.toggle('testing',testMode);$('modeTitle').textContent=testMode?'MODO TESTE · SIMULAÇÃO':'Modo real';$('modeDesc').textContent=testMode?'Dados temporários. Sair ou recarregar descarta esta simulação.':'Lançamentos salvos neste dispositivo.';$('modeToggle').textContent=testMode?'Sair e descartar teste':'Ativar modo teste';$('backup').disabled=testMode;$('restore').disabled=testMode;}
+    function toggleMode(){if(testMode){state=realState;realState=null;testMode=false;}else{realState=state;state=JSON.parse(JSON.stringify(realState));state.entries=[];testMode=true;}editingDate=null;entryForm.reset();closePanels();updateMode();$('refDate').value=today();$('historyMonth').value=today().slice(0,7);show('dashboard');toast(testMode?'Modo teste ativo. Dados reais protegidos.':'Modo real restaurado. Simulação descartada.');}
+    function commitDeletion(next,message){const previous=state;state=next;if(!saveState()){state=previous;toast('Não foi possível concluir a exclusão. Os registros foram mantidos.');return false;}closePanels();dashboard();historyRender();settingsLoad();toast(message);return true;}
+    $('modeToggle').onclick=toggleMode;
+    $('deleteNo').onclick=closePanels;
+    $('deleteYes').onclick=()=>{if(!pendingDelete)return;commitDeletion({...state,entries:state.entries.filter(e=>e.date!==pendingDelete)},'Lançamento excluído.');};
+    $('clearOpen').onclick=()=>{closePanels();$('clearText').textContent='Limpar todos os '+state.entries.length+' lançamentos do modo '+(testMode?'teste':'real')+'?';$('clearPanel').hidden=false;$('clearPanel').scrollIntoView({block:'nearest'});};
+    $('clearNo').onclick=closePanels;
+    $('clearYes').onclick=()=>{const settings=$('clearRent').checked?{...state.settings,rates:[]}:state.settings;if(commitDeletion({...state,entries:[],settings},'Lançamentos limpos.'))show('dashboard');};
     settingsForm.addEventListener('submit',ev=>{
       ev.preventDefault();
       state.settings.weeklyGoal=n(settingsForm.elements.weeklyGoal.value);
@@ -839,13 +853,13 @@
     });
 
     function download(name,body,type){const blob=new Blob([body],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)}
-    $('backup').onclick=()=>download('rota-backup-'+today()+'.json',JSON.stringify(state,null,2),'application/json');
-    $('restore').onclick=()=>$('importFile').click();
+    $('backup').onclick=()=>{if(testMode)return;download('rota-backup-'+today()+'.json',JSON.stringify(state,null,2),'application/json');};
+    $('restore').onclick=()=>{if(!testMode)$('importFile').click();};
     $('importFile').addEventListener('change', async ev=>{
       try{
         const file=ev.target.files[0]; if(!file) return;
         const text=await file.text();
-        const next=normalizeState(JSON.parse(text));
+        const next=normalizeState(JSON.parse(text));if(testMode)return;
         if(confirm('Restaurar este backup e substituir os dados atuais?')){ state=next; persist('Backup restaurado.'); show('dashboard'); }
       }catch(err){ toast('Não foi possível restaurar o backup.'); }
       finally{ ev.target.value=''; }
@@ -884,7 +898,7 @@
         }
       }
       const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');
-      download(`rota-historico-${filter||'todos'}.csv`,csv,'text/csv;charset=utf-8');
+      download(`rota-${testMode?'TESTE-':''}historico-${filter||'todos'}.csv`,csv,'text/csv;charset=utf-8');
     };
 
     $('refDate').value=today();
@@ -895,9 +909,10 @@
     $('setupRent').onclick=()=>show('settings');
     $('refDate').onchange=dashboard;
     $('period').onchange=dashboard;
-    $('historyMonth').onchange=historyRender;
-    $('allHistory').onclick=()=>{$('historyMonth').value=''; historyRender();};
+    $('historyMonth').onchange=()=>{closePanels();historyRender();};
+    $('allHistory').onclick=()=>{closePanels();$('historyMonth').value=''; historyRender();};
     document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ if(b.dataset.tab==='entry') openEntry(); else show(b.dataset.tab); });
+    updateMode();
     fillFields();
     storageNotice();
     settingsLoad();
